@@ -345,17 +345,21 @@ examples = [
     "Radiation therapy treats cancer",
 ]
 
+
+def set_example_claim(example):
+    st.session_state.claim_input = example
+
 st.markdown('<div class="examples"><span class="examples-label">Try an example:</span></div>', unsafe_allow_html=True)
 example_cols = st.columns([1, 1.15, 1.35])
-selected_example = None
 for index, (example_col, example) in enumerate(zip(example_cols, examples)):
     with example_col:
-        if st.button(example, key=f"example_{index}", use_container_width=True):
-            st.session_state.claim_input = example
-            selected_example = example
-
-if selected_example:
-    claim = selected_example
+        st.button(
+            example,
+            key=f"example_{index}",
+            use_container_width=True,
+            on_click=set_example_claim,
+            args=(example,),
+        )
 
 verify_col, _ = st.columns([1, 2.25])
 with verify_col:
