@@ -1,0 +1,2 @@
+Model,Test_Size,Accuracy,F1_Macro,Avg_Confidence
+BioBERT,198,0.9697,0.9674,0.994

@@ -1,0 +1,3 @@
+streamlit>=1.39,<2
+chromadb>=0.5,<2
+numpy>=1.26,<3

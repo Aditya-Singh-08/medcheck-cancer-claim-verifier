@@ -1,0 +1,9 @@
+                       precision    recall  f1-score   support
+
+            supported       0.99      0.99      0.99       678
+         contradicted       0.99      0.99      0.99       766
+insufficient_evidence       1.00      0.99      0.99       814
+
+             accuracy                           0.99      2258
+            macro avg       0.99      0.99      0.99      2258
+         weighted avg       0.99      0.99      0.99      2258

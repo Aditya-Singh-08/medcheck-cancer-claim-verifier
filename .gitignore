@@ -1,0 +1,13 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.streamlit/secrets.toml
+
+# Locally supplied model weights can be large and should be stored separately.
+Application/biobert_final_model/
+*.safetensors
+*.pt
+*.pth
