@@ -12,7 +12,7 @@ class FactRetriever:
             name=config.COLLECTION_NAME
         )
 
-        print(f"✅ Connected to database: {self.collection.count()} documents loaded")
+        print(f"Connected to database: {self.collection.count()} documents loaded")
 
     def retrieve_evidence(self, claim, top_k=config.TOP_K_EVIDENCE):
         """
@@ -27,7 +27,9 @@ class FactRetriever:
         evidence_list = results['documents'][0]
         distances = results['distances'][0]
 
-        # Convert distances to similarity scores and filter
+        # Convert Chroma's L2 distance to a readable, monotonic match score.
+        # Keep the nearest results even when they are below the verdict cutoff:
+        # hiding them made a valid search look like an empty database.
         filtered_evidence = []
         filtered_scores = []
 
@@ -35,9 +37,7 @@ class FactRetriever:
             # Convert L2 distance to similarity score (0-1 range)
             similarity = 1 / (1 + dist)
 
-            # Only include evidence above threshold
-            if similarity >= config.SIMILARITY_THRESHOLD:
-                filtered_evidence.append(doc)
-                filtered_scores.append(similarity)
+            filtered_evidence.append(doc)
+            filtered_scores.append(similarity)
 
         return filtered_evidence, filtered_scores

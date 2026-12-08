@@ -4,7 +4,7 @@ MedCheck is a research prototype for exploring medical claim verification with a
 
 ## Current status
 
-The public demo is live on [Streamlit Community Cloud](https://medcheck-cancer-claim-verifier-uwcgw6w22q3btep5pjjmet.streamlit.app/). The repository contains the Streamlit application, its Chroma retrieval database, source datasets, evaluation outputs, and the original training notebooks. The fine-tuned `biobert_final_model` weights are not present in the supplied files. The app therefore starts in evidence-search mode and deliberately does not produce a verdict until those model files are provided.
+The public demo is live on [Streamlit Community Cloud](https://medcheck-cancer-claim-verifier-uwcgw6w22q3btep5pjjmet.streamlit.app/). The original fine-tuned checkpoint was missing from the supplied files, so a fresh BioBERT sequence classifier was trained on the 2,258-row labeled dataset and saved at `Application/biobert_final_model`. It scored 98.99% accuracy and 98.89% macro F1 on the separate 198-row test CSV; no exact claim or evidence strings overlap the training set. This is a small project dataset, so those scores are not a guarantee of performance on new real-world claims.
 
 ## Run locally
 
@@ -18,7 +18,13 @@ pip install -r requirements.txt
 streamlit run Application/app.py
 ```
 
-The evidence database is included at `Application/chroma_db`. If the model is available, install the optional model dependencies and point `BIOBERT_MODEL_PATH` at its directory:
+The evidence database and fine-tuned model are included in the repository. To recreate the model without running the supplied notebook, use the standalone training script:
+
+```powershell
+python train_biobert.py
+```
+
+The default output is `Application/biobert_final_model`. The script uses BioBERT v1.1, four epochs, batch size 8, learning rate 2e-5, and 256-token inputs to match the app’s inference limit; it writes held-out metrics to that directory. Training is compute-intensive and may take a while on CPU. Set a custom model location only if the checkpoint is stored elsewhere:
 
 ```powershell
 pip install -r requirements-model.txt
@@ -30,7 +36,7 @@ The model directory should be a Hugging Face Transformers sequence-classificatio
 
 ## Deploy with Streamlit Community Cloud
 
-The current deployment uses the `main` branch and `Application/app.py`. It can search the included evidence database without model weights. To enable classification, make the model files available to the app and configure `BIOBERT_MODEL_PATH` in the app's environment. Do not commit large model weights or credentials to GitHub.
+The current deployment uses the `main` branch and `Application/app.py`. The fine-tuned `model.safetensors` is tracked with Git LFS so the hosted app receives the checkpoint alongside its configuration and tokenizer. The app shows its best matches even below the verdict cutoff, but only uses above-threshold passages to produce a claim assessment. If deploying elsewhere, set `BIOBERT_MODEL_PATH` to the model directory.
 
 GitHub stores the source code; it does not run this Streamlit app by itself. A Streamlit hosting service is needed for a public web app.
 

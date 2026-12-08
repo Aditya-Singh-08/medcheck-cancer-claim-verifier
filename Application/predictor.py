@@ -21,7 +21,7 @@ class BioBERTPredictor:
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device)
 
-        print(f"🚀 Model loaded on: {self.device}")
+        print(f"Model loaded on: {self.device}")
 
         self.labels = ["supported", "contradicted", "insufficient_evidence"]
 
@@ -65,12 +65,21 @@ class BioBERTPredictor:
         if not evidence_list or len(evidence_list) == 0:
             return self._no_evidence_response(claim)
 
-        # CASE 2: Evidence exists but is weak/irrelevant
-        avg_score = np.mean(evidence_scores) if evidence_scores else 0.0
-
-        if avg_score < 0.70:
-            # Evidence is too generic - be transparent about it
+        # CASE 2: Evidence exists but every match is below the verdict cutoff.
+        scores = evidence_scores or []
+        if not scores or max(scores) < config.SIMILARITY_THRESHOLD:
             return self._weak_evidence_response(claim, evidence_list, evidence_scores)
+
+        # Keep weak matches visible in the app, but exclude them from the
+        # classifier input so unrelated passages cannot sway the verdict.
+        qualifying = [
+            (evidence, score)
+            for evidence, score in zip(evidence_list, scores)
+            if score >= config.SIMILARITY_THRESHOLD
+        ]
+        evidence_list = [evidence for evidence, _ in qualifying]
+        evidence_scores = [score for _, score in qualifying]
+        avg_score = float(np.mean(evidence_scores))
 
         # CASE 3: Good evidence - proceed with full analysis
         # 1. Combine Claim and Evidence

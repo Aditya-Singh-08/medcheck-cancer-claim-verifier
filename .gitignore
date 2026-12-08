@@ -6,8 +6,12 @@ __pycache__/
 .pytest_cache/
 .streamlit/secrets.toml
 
-# Locally supplied model weights can be large and should be stored separately.
-Application/biobert_final_model/
+# Keep trained model weights out of regular Git objects; Git LFS tracks the
+# publishable checkpoint (configured in .gitattributes).
 *.safetensors
+Application/biobert_final_model/*
+!Application/biobert_final_model/*.json
+!Application/biobert_final_model/*.txt
+!Application/biobert_final_model/*.safetensors
 *.pt
 *.pth

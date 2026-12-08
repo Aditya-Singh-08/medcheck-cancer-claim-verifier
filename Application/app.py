@@ -389,8 +389,8 @@ if system_error:
 elif model_error:
     st.warning(
         "Evidence search is available, but claim classification is disabled because "
-        "the fine-tuned BioBERT model is not installed. Set `BIOBERT_MODEL_PATH` to "
-        "the model directory to enable it."
+        "the fine-tuned BioBERT checkpoint is missing. No claim verdict will be shown "
+        "until the model files are added to the project."
     )
 
 
